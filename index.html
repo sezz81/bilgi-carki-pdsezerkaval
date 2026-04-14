@@ -1,0 +1,217 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bilgi Çarkı</title>
+<style>
+body{font-family:Segoe UI,Tahoma,sans-serif;margin:0;background:linear-gradient(135deg,#eef6ff,#fff4df);color:#183153}
+*{box-sizing:border-box}
+.wrap{max-width:1100px;margin:auto;padding:20px;display:grid;gap:16px}
+.hero{text-align:center}
+.card{background:#ffffffdd;border-radius:24px;padding:20px;box-shadow:0 16px 36px rgba(0,0,0,.12);border:none}
+.grid{display:grid;grid-template-columns:1fr 300px 260px;gap:18px}
+.wheelbox{position:relative;width:min(82vw,400px);aspect-ratio:1;margin:8px auto}
+.wheel-actions{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding-bottom:28px;pointer-events:none;z-index:5}
+.wheel-actions button{pointer-events:auto;min-width:210px;box-shadow:0 10px 22px rgba(0,0,0,.16)}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;border:none;background:#183153;color:#fff;font-size:24px;font-weight:900;z-index:4;box-shadow:0 10px 22px rgba(0,0,0,.18)}
+.pointer{position:absolute;left:50%;top:-2px;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid #183153;z-index:3}
+.wheel{width:100%;height:100%;border-radius:50%;border:10px solid #fff;background:conic-gradient(from -30deg,#2f9e44 0 60deg,#63c44f 60deg 120deg,#f2c63d 120deg 180deg,#eda827 180deg 240deg,#ef6e55 240deg 300deg,#d94841 300deg 360deg);transition:transform 4.8s cubic-bezier(.14,.86,.15,1);position:relative}
+.wheel:after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:28%;height:28%;border-radius:50%;background:#fff;border:7px solid #e6f5f1}
+.seg{position:absolute;left:50%;top:50%;color:#fff;font-weight:800;text-shadow:0 2px 4px rgba(0,0,0,.25)}
+.score{font-size:1.1rem;font-weight:900;text-align:center;background:linear-gradient(135deg,#ffffff,#f4f8ff);padding:10px 14px;border-radius:16px;box-shadow:0 10px 24px rgba(24,49,83,.16);border:1px solid #d7e5ff;color:#183153;margin-bottom:10px}
+.score small{display:block;margin-top:4px;font-size:12px;font-weight:700;color:#5f7394}
+.leaderboard-card{background:linear-gradient(135deg,#fffef7,#fff8df);border:1px solid #f0e0a3;padding:14px 14px 10px;border-radius:18px;margin-bottom:10px}
+.leaderboard-title{text-align:center;font-size:20px;font-weight:900;margin:0 0 4px}
+.leaderboard-sub{text-align:center;font-size:12px;color:#7a6b35;font-weight:700;margin-bottom:10px}
+.leaderboard-list{display:grid;gap:8px}
+.leaderboard-item{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;background:rgba(255,255,255,.72);padding:8px 10px;border-radius:12px;font-size:13px;font-weight:800}
+.leaderboard-rank{color:#7b5c00}.leaderboard-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.leaderboard-points{color:#183153}
+.leaderboard-empty{text-align:center;padding:10px;border-radius:12px;background:rgba(255,255,255,.72);font-size:13px;color:#6c7280;font-weight:700}
+.leaderboard-item.top1{background:linear-gradient(135deg,#fff5b8,#ffd86b);color:#5d4300;padding:12px 12px;font-size:15px;box-shadow:0 10px 22px rgba(237,168,39,.24)}
+.leaderboard-item.top2{background:linear-gradient(135deg,#f7f9fc,#dbe4f0);color:#31435c;padding:11px 12px;font-size:14px;box-shadow:0 8px 18px rgba(93,107,130,.16)}
+.leaderboard-item.top3{background:linear-gradient(135deg,#ffe4d8,#f6b793);color:#6a3420;padding:10px 12px;font-size:13.5px;box-shadow:0 8px 18px rgba(217,74,67,.14)}
+.leaderboard-item.top1 .leaderboard-rank,.leaderboard-item.top2 .leaderboard-rank,.leaderboard-item.top3 .leaderboard-rank{font-size:1.05em}
+.player-chip{display:none;margin-bottom:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#eaf6ff,#f8fbff);border:1px solid #d3e7ff;font-size:13px;font-weight:800;color:#244b72}
+.player-chip.show{display:block}
+.row,.pills,.meta{display:flex;flex-wrap:wrap;gap:8px}.pills{justify-content:center}
+.pill{padding:10px 16px;border-radius:999px;background:#eaf1ff;font-weight:800}
+.easy{background:#e6f8ea;color:#1d7b39}.medium{background:#fff5c6;color:#8f6f00}.hard{background:#ffe1dc;color:#b53e34}
+.timer-alert{animation:pulse .8s infinite}.timer-alert::before{content:"⏰ ";font-size:16px}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+button{border:0;border-radius:16px;padding:14px 20px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.spin{background:#3f7cff;color:#fff}.hint,.secondary,.fifty{background:#2fa44f;color:#fff}.joker-used{background:#d94a43!important;color:#fff!important;cursor:default;opacity:.95}
+.list{display:grid;gap:10px}.item{border-radius:16px;padding:12px;background:#f5f8ff}
+.question{line-height:1.6;font-size:1.15rem}.question-screen{display:none;max-width:none;margin:0}.question-screen.show{display:block}
+.question-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}.question-meta{display:flex;flex-wrap:wrap;gap:8px}.question-meta #type,.question-meta #title{display:none!important}
+.timer-corner{margin-left:auto;background:linear-gradient(135deg,#3f7cff,#183153);color:#fff;box-shadow:0 10px 24px rgba(24,49,83,.22)}.timer-corner.hard{background:linear-gradient(135deg,#ff8a6b,#d94841);color:#fff}.timer-corner.medium{background:linear-gradient(135deg,#ffe38a,#eda827);color:#6e4c00}.timer-corner.timer-alert{background:linear-gradient(135deg,#ff6b6b,#b42318);color:#fff}
+.scenario{display:none;background:#f7fbff;border:1px solid #dce9e4;border-radius:16px;padding:12px;margin:12px 0}
+.opts{display:grid;gap:10px}.opt{width:100%;text-align:left;border:none;background:#f5f8ff;border-radius:18px;padding:14px 16px;font-weight:700;color:#21477c}.correct{border:2px solid #2f9e44;background:#e6f7ea}.wrong{border:2px solid #d94841;background:#fee8e6}
+input{width:100%;padding:12px 14px;border:2px solid #d8e8e2;border-radius:16px;font:inherit}
+.msg,.hintbox,.name-error{display:none;margin-top:12px;padding:12px;border-radius:14px;font-weight:700}.ok{display:block;background:#e6f7ea;color:#1f6d31}.no,.name-error.show{display:block;background:#fee8e6;color:#9a332f}.hintbox{background:#fff4c8;color:#735700}
+.summary{display:none;position:fixed;inset:0;z-index:25;background:rgba(24,49,83,.5);align-items:center;justify-content:center;padding:20px}.summary.show{display:flex}.summary-card{background:#fff;border-radius:30px;padding:28px 32px;box-shadow:0 24px 60px rgba(0,0,0,.24);text-align:center;min-width:min(92vw,520px);max-width:min(92vw,620px)}.summary-score{font-size:72px;line-height:1;font-weight:900;color:#183153;margin:14px 0}
+.wheel-bottom{display:grid;grid-template-columns:1fr;gap:14px;align-items:start;margin-top:14px}.summary-leaderboard{margin-top:16px;text-align:left}.summary-leaderboard .leaderboard-title{text-align:center}
+.right,.leaderboard-side{display:flex;flex-direction:column;gap:14px}
+.rules-overlay,.name-overlay{position:fixed;inset:0;background:rgba(24,49,83,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}.name-overlay{z-index:24}
+.rules-modal,.name-modal{position:relative;background:#fff;border-radius:28px;padding:28px;max-width:min(92vw,720px);box-shadow:0 24px 60px rgba(0,0,0,.22)}.name-modal{max-width:min(92vw,520px)}
+.rules-title,.name-title{text-align:center;font-size:30px;font-weight:900;margin:0 56px 12px}.name-title{margin:0 0 8px}.name-sub{text-align:center;color:#56726c;font-weight:700;margin-bottom:14px}.name-actions{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.joker-title{text-align:center;font-size:24px;font-weight:900;margin-bottom:12px}.joker-panel{display:flex;flex-direction:row;gap:10px;justify-content:center}.joker-panel button{flex:1;min-width:0;padding:10px 12px;font-size:10px;border-radius:12px}
+.stairs{display:flex;flex-direction:column-reverse;gap:0;align-items:center;margin-top:0}.tube{width:112px;height:24px;border-radius:0;border:2px solid #d8e4ff;border-top-width:1px;background:linear-gradient(180deg,#f8fbff,#edf3ff);overflow:hidden;position:relative;box-shadow:inset 0 1px 3px rgba(0,0,0,.06)}.tube::after{content:"";position:absolute;inset:2px;border-radius:999px;background:rgba(255,255,255,.4)}.tube-fill{position:absolute;left:0;right:0;bottom:0;height:0%;background:linear-gradient(180deg,#7cc4ff,#3f7cff);transition:height .45s ease,background .35s ease}.tube-label{position:absolute;z-index:2;font-weight:900;font-size:10px;letter-spacing:.2px;left:10px;top:50%;transform:translateY(-50%);color:#5d6b82}.tube-bonus{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:2;font-size:10px;font-weight:900;color:#b96a00;background:rgba(255,232,171,.95);padding:2px 6px;border-radius:999px}.tube.done .tube-fill{height:100%;background:linear-gradient(180deg,#63da8e,#2fa44f)}.tube.current .tube-fill{height:45%;background:linear-gradient(180deg,#ffd96b,#ffb300)}.tube.done .tube-label,.tube.current .tube-label{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.25)}.tube.done .tube-bonus,.tube.current .tube-bonus{background:rgba(255,255,255,.22);color:#fff}
+.question-jokers{display:none;margin-bottom:14px}.question-jokers.show{display:block}
+.rules-list{margin:0;padding-left:22px;display:grid;gap:10px;color:#345}.rules-close{position:absolute;top:12px;right:12px;width:44px;height:44px;border:none;border-radius:50%;background:#183153;color:#fff;font-size:24px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;padding:0;z-index:3;box-shadow:0 8px 18px rgba(24,49,83,.22)}.rules-close:hover{background:#274a7d}.hide{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.wheel-bottom{grid-template-columns:1fr}.joker-panel{flex-direction:column}.wheel-actions button{min-width:180px}.core{width:104px;height:104px;font-size:20px}.question-head{flex-direction:column;align-items:stretch}.timer-corner{align-self:flex-end}.rules-modal,.name-modal{padding:24px 18px 20px}.rules-title{margin:0 48px 12px}.rules-close{top:10px;right:10px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div id="rulesOverlay" class="rules-overlay"><div class="rules-modal" id="rulesModal"><button id="rulesClose" class="rules-close" type="button" aria-label="Kuralları Kapat">×</button><h2 class="rules-title">Oyun Kuralları</h2><ul class="rules-list"><li>Oyun toplam 12 sorudan oluşmaktadır.</li><li>Her soru için 40 saniye süre vardır.</li><li>Her konudan en fazla 3 soru gelir.</li><li>Her sorunun puanı, çarkın durduğu dilime göre belirlenir.</li><li>İlk yanlış cevapta oyun sonlanır.</li><li>Sezer Hocadan İpucu Al jokeri bir kez kullanılabilir.</li><li>50/50 jokeri bir kez kullanılabilir ve iki yanlış seçeneği kaldırır.</li><li>Soru Değiştir jokeri bir kez kullanılabilir ve aynı konudan yeni soru getirir.</li></ul></div></div>
+<div id="nameOverlay" class="name-overlay hide"><div class="name-modal"><h2 class="name-title">Oyuncu Adı</h2><div class="name-sub">Ayın lideri tablosunda görünecek kullanıcı adını gir.</div><input id="usernameInput" type="text" maxlength="18" placeholder="Kullanıcı adın"><div id="nameError" class="name-error"></div><div class="name-actions"><button class="secondary" id="saveUsernameBtn" type="button">Oyuna Devam Et</button></div></div></div>
+<div class="wrap"><section id="boardView"><section class="card hero"><h1 style="margin:0 0 8px;text-align:center">Bilgi Çarkı</h1><div style="text-align:center;color:#56726c">Çarkı çevir, puanı kazan, 12 soruda dört konunun her birinden tam 3 soru çöz.</div></section><section class="grid"><div class="card"><div class="wheelbox"><div class="pointer"></div><div class="wheel" id="wheel"><div class="seg" style="transform:translate(-50%,-50%) rotate(0deg) translateY(-132px) rotate(0deg)">10</div><div class="seg" style="transform:translate(-50%,-50%) rotate(60deg) translateY(-132px) rotate(-60deg)">20</div><div class="seg" style="transform:translate(-50%,-50%) rotate(120deg) translateY(-132px) rotate(-120deg)">30</div><div class="seg" style="transform:translate(-50%,-50%) rotate(180deg) translateY(-132px) rotate(-180deg)">40</div><div class="seg" style="transform:translate(-50%,-50%) rotate(240deg) translateY(-132px) rotate(-240deg)">50</div><div class="seg" style="transform:translate(-50%,-50%) rotate(300deg) translateY(-132px) rotate(-300deg)">60</div></div><button class="spin core" id="spinBtn">Çevir</button><div class="wheel-actions"><button class="secondary" id="startBtn">Oyuna Başla</button></div></div><div class="pills" style="justify-content:center;margin-top:10px"><span class="pill" id="spinInfo">Oyunu başlatmak için üstteki butona bas.</span></div><div class="wheel-bottom"></div></div><div class="right"><div id="stairsBox" class="card"><div class="score" id="score">Toplam Puan: 0<small id="scorePlayer"></small></div><div id="playerChip" class="player-chip"></div><div id="questionJokers" class="question-jokers"><div class="joker-title">Jokerler</div><div class="joker-panel"><button class="hint" id="hintBtn" type="button">Sezer Hocadan İpucu Al</button><button class="fifty" id="fiftyBtn" type="button">50/50</button><button class="secondary" id="switchBtn" type="button">Soru Değiştir</button></div></div><div id="stairs" class="stairs"></div></div></div><div class="leaderboard-side"><div class="leaderboard-card"><div class="leaderboard-title">Ayın Lideri</div><div class="leaderboard-sub">Bu ay</div><div id="leaderboardList" class="leaderboard-list"></div></div></div></section></section><section class="card question-screen" id="questionScreen"><div class="question-head"><div class="question-meta"><span class="pill" id="topic">Konu: Çark bekleniyor</span><span class="pill" id="type">Tür: -</span><span class="pill" id="total">Soru: 1 / 12</span><span class="pill" id="title">Ünvan: Gelişiyor</span></div><span class="pill timer-corner" id="timerBadge">Süre: 40</span></div><div class="question" id="q">Oyunu başlatmak için üstteki butona bas, sonra çarkı çevir.</div><div class="scenario" id="sc"></div><div id="area"></div><div class="hintbox" id="hintBox"></div><div class="msg" id="msg"></div></section><section class="summary" id="summary"><div class="summary-card"><h2 style="margin:0 0 10px">Oyun Tamamlandı</h2><div id="summaryText"></div><div class="summary-score" id="summaryScore">0</div><button class="secondary" id="restartBtn" type="button" style="margin:8px auto 0;display:inline-flex">Yeniden Oyna</button><div class="leaderboard-card summary-leaderboard"><div class="leaderboard-title">Ayın Lideri</div><div class="leaderboard-sub"></div><div id="summaryLeaderboardList" class="leaderboard-list"></div></div><div class="list" id="summaryList" style="margin-top:12px"></div></div></section></div>
+<script>const topicLabels={aile_ici_iletisim:'Aile İçi İletişim',cocuk_haklari:'Çocuk Hakları',iletisim_becerileri:'İletişim Becerileri',verimli_calisma:'Verimli Ders Çalışma'};
+const typeLabels={coktan:'Çoktan Seçmeli',senaryo:'Senaryo',bosluk:'Boşluk'};
+const termBanks={aile_ici_iletisim:['empati','dinleme','ben dili','sabır','destek','çözüm','saygı','güven','uzlaşma','açıklık','yardımlaşma','duygu paylaşımı','sınır koyma','söz sırası','niyeti anlama','davranışı konuşma','öfke kontrolü','anlayış','teşekkür','sorumluluk','sorun çözme','duyguyu fark etme','kırgınlık paylaşımı','denge'],cocuk_haklari:['eğitim','sağlık','korunma','ifade','eşitlik','yaşama','katılım','saygı','ayrımcılığa karşı durma','güvenli ortam','hak bilgisi','adalet','gelişim','ihmalden korunma','görüşün dikkate alınması','erişim','şiddetten korunma','değer görme','toplumsal sorumluluk','başkasının hakkına saygı','temel ihtiyaç','okulda güven','görünürlük','insan onuru'],iletisim_becerileri:['göz teması','beden dili','etkin dinleme','ses tonu','açık anlatım','söz kesmeme','nazik soru','küçümsememe','yansıtma','sabırlı dinleme','netleştirme','geri bildirim','yüz ifadesi','empatik yaklaşım','jest ve mimik','mesaj kanalı','savunmayı erteleme','duygusal farkındalık','iş birliği','saygılı ton','detaylı soru','duruş','kendini ifade','iletişim dengesi'],verimli_calisma:['plan','dikkat','hedef','ortam','tekrar','mola','motivasyon','sorumluluk','öncelik','ders çalışma programı','gerçekçilik','çalışma ortamı','süre değil yöntem','öz değerlendirme','parçalara ayırma','aralıklı tekrar','düzen','disiplin','denge','öğrenme uygulaması','gelişimi izleme','zaman kullanımı','odak süresi','yeniden başlama']};
+const topicGood={aile_ici_iletisim:t=>`${t} kullanarak sakin ve saygılı davranmak`,cocuk_haklari:t=>`${t} hakkına saygı göstermek`,iletisim_becerileri:t=>`${t} becerisini kullanmak`,verimli_calisma:t=>`${t} odaklı düzenli çalışmak`};
+const topicScenario={aile_ici_iletisim:t=>`Evde ${t} gerektiren bir durumda uygun tepkiyi seçiyorsun.`,cocuk_haklari:t=>`Bir çocuğun ${t} ile ilgili bir ihtiyacı olduğunda doğru tutumu seçiyorsun.`,iletisim_becerileri:t=>`İletişimde ${t} gereken bir anda en uygun davranışı seçiyorsun.`,verimli_calisma:t=>`Ders çalışırken ${t} önemli olduğunda doğru adımı seçiyorsun.`};
+const topicExplain={aile_ici_iletisim:t=>`${t} aile içi iletişimi güçlendiren bir yaklaşımdır.`,cocuk_haklari:t=>`${t} çocuk hakları içinde önemli bir başlıktır.`,iletisim_becerileri:t=>`${t} sağlıklı iletişimi destekler.`,verimli_calisma:t=>`${t} verimli ders çalışmayı güçlendirir.`};
+const topicWrong={aile_ici_iletisim:['suçlama','umursamazlık','inat','alay'],cocuk_haklari:['ayrımcılık','ihmal','suskunluk','haksızlık'],iletisim_becerileri:['söz kesme','yargılama','alay','belirsizlik'],verimli_calisma:['erteleme','dağınıklık','dikkat kaybı','plansızlık']};
+const simpleBoslukDistractors={
+  aile_ici_iletisim:['konuşmak','dinlemek','yardım etmek','beklemek','anlatmak','susmak','destek olmak','anlamak'],
+  cocuk_haklari:['oyun','okul','yardım','kural','güvenlik','sağlık','destek','koruma'],
+  iletisim_becerileri:['anlatmak','dinlemek','soru sormak','dikkat vermek','sakin kalmak','açıklık istemek','özetlemek','anlamak','jest kullanmak','ton ayarlamak'],
+  verimli_calisma:['okumak','yazmak','çalışmak','beklemek','tekrar etmek','plan yapmak','not almak','odaklanmak']
+};
+function spreadOptions(entry,seed){
+  const items=entry.options.map((option,index)=>({option,isCorrect:index===((entry.correct??1)-1)}));
+  let state=(seed*1103515245+12345)>>>0;
+  for(let i=items.length-1;i>0;i--){
+    state=(state*1664525+1013904223)>>>0;
+    const j=state%(i+1);
+    [items[i],items[j]]=[items[j],items[i]];
+  }
+  return {
+    ...entry,
+    options:items.map(item=>item.option),
+    correct:items.findIndex(item=>item.isCorrect)+1
+  };
+}
+function spreadOptionsForTopic(entry,seed,topic){
+  const topicBoost={aile_ici_iletisim:3,cocuk_haklari:7,iletisim_becerileri:11,verimli_calisma:15};
+  return spreadOptions(entry,seed+(topicBoost[topic]??0));
+}
+function simplifyBosluk(topic,entry,seed){
+  const correctText=entry.options[(entry.correct??1)-1];
+  const pool=[...(simpleBoslukDistractors[topic]??['konuşmak','dinlemek','anlatmak','beklemek'])];
+  const start=seed%pool.length;
+  const rotated=[...pool.slice(start),...pool.slice(0,start)];
+  const others=rotated.filter(x=>x!==correctText).slice(0,3);
+  while(others.length<3)others.push(`seçenek ${others.length+1}`);
+  return {...entry,options:[correctText,...others],correct:1};
+}
+const questionOverrides={};
+const questions=[];
+let runtimeQuestions=[];
+const bonusMap={4:50,8:100,12:150};
+const state={score:0,asked:0,spinning:false,started:false,canAnswer:false,hintUsed:false,fiftyUsed:false,switchUsed:false,lastRotation:0,current:null,pendingQuestion:null,currentPoints:0,timeLeft:40,timerId:null,used:new Set(),topicTimeline:[],resultTimeline:[],username:'',topicAsked:{aile_ici_iletisim:0,cocuk_haklari:0,iletisim_becerileri:0,verimli_calisma:0},topicCorrect:{aile_ici_iletisim:0,cocuk_haklari:0,iletisim_becerileri:0,verimli_calisma:0}};
+const wheelValues=[10,20,30,40,50,60],$=id=>document.getElementById(id);
+function sh(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}function diff(p){return p<=20?'kolay':p<=40?'orta':'zor'}function title(s){return s<=50?'Gelişiyor':s<=120?'Bilinçli Öğrenci':s<=200?'İletişim Ustası':'Rehberlik Şampiyonu'}function nrm(t){return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim()}
+const SUPABASE_URL='https://tnblgxpkcycvoqkgomxk.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRuYmxneHBrY3ljdm9xa2dvbXhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYxMjQ0MDEsImV4cCI6MjA5MTcwMDQwMX0.UzJ22s_TTEXo3UdylyQVxh9fuYwlKZ5ipgM-VwCf99k';
+const SUPABASE_ENABLED=!!(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase);
+const supabaseClient=SUPABASE_ENABLED?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const MONTHLY_KEY_PREFIX='bilgi_carki_monthly_';
+const monthNames=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+function getQuestionPool(){return runtimeQuestions.length?runtimeQuestions:questions}
+function leaderboardPeriodKey(){const now=new Date();return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`}
+function normalizeSupabaseQuestion(row,index){return {id:Number(row.id)||index+1,topic:row.topic,type:row.type,difficulty:row.difficulty||'orta',question:row.question,options:[row.option_a,row.option_b,row.option_c,row.option_d],correct:row.correct_option,explanation:row.explanation||'',hint:row.hint||''}}
+async function hydrateQuestionsFromSupabase(){if(!SUPABASE_ENABLED)return false;const {data,error}=await supabaseClient.from('game_questions').select('*').eq('is_active',true).order('sort_order',{ascending:true}).order('id',{ascending:true});if(error||!Array.isArray(data)||!data.length)return false;runtimeQuestions=data.map(normalizeSupabaseQuestion).filter(q=>Array.isArray(q.options)&&q.options.length===4&&q.options.every(opt=>typeof opt==='string'&&opt.trim())&&Number.isInteger(q.correct)&&q.correct>=1&&q.correct<=4&&q.question);return runtimeQuestions.length>0}
+const bannedWords=['amk','aq','mk','sik','siktir','sikeyim','sikerim','sikik','sikis','yarak','yarrak','oruspu','orospu','pic','piç','pıc','ibne','got','göt','gotveren','götveren','mal','salak','gerizekali','geri zekali','aptal','ahmak','dangalak','enayi','hiyar','öküz','okuz','loser','idiot','stupid','dumb','moron','jerk','trash','bitch','asshole','fuck','fucker','shit','bastard','slut','whore'];
+function currentMonthKey(){const now=new Date();return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`}
+function currentMonthLabel(){const now=new Date();return `${monthNames[now.getMonth()]} ${now.getFullYear()}`}
+function leaderboardStorageKey(){return `${MONTHLY_KEY_PREFIX}${currentMonthKey()}`}
+function getMonthlyLeaderboard(){try{return JSON.parse(localStorage.getItem(leaderboardStorageKey())||'[]')}catch{return[]}}
+function saveMonthlyLeaderboard(rows){localStorage.setItem(leaderboardStorageKey(),JSON.stringify(rows))}
+function dedupeLeaderboardRows(rows){const map=new Map();(rows||[]).forEach(entry=>{if(!entry||!entry.username)return;const key=nrm(entry.username);const score=Number(entry.score||0);const updatedAt=String(entry.updated_at||entry.updatedAt||'');const current=map.get(key);if(!current||score>current.score||(score===current.score&&updatedAt&&updatedAt<current.updatedAt)){map.set(key,{username:entry.username,score,updatedAt})}});return [...map.values()].sort((a,b)=>b.score-a.score||String(a.updatedAt).localeCompare(String(b.updatedAt))).slice(0,10)}
+async function fetchMonthlyLeaderboard(){if(!SUPABASE_ENABLED)return dedupeLeaderboardRows(getMonthlyLeaderboard());const {data,error}=await supabaseClient.from('monthly_leaderboard').select('username,score,updated_at').eq('period_key',leaderboardPeriodKey()).order('score',{ascending:false}).order('updated_at',{ascending:true});if(error)return dedupeLeaderboardRows(getMonthlyLeaderboard());return dedupeLeaderboardRows(data||[])}
+async function renderLeaderboard(){const hosts=[$('leaderboardList'),$('summaryLeaderboardList')].filter(Boolean);document.querySelectorAll('.leaderboard-sub').forEach(el=>{el.textContent='' });document.querySelectorAll('.leaderboard-title').forEach(el=>{el.textContent=`${monthNames[new Date().getMonth()]} Ayı Liderlik Tablosu`});if(!hosts.length)return;const rows=await fetchMonthlyLeaderboard();const html=!rows.length?'<div class="leaderboard-empty">Henüz bu ay için kayıt yok.</div>':rows.map((entry,index)=>`<div class="leaderboard-item ${index===0?'top1':index===1?'top2':index===2?'top3':''}"><span class="leaderboard-rank">${index+1}.</span><span class="leaderboard-name">${entry.username}</span><span class="leaderboard-points">${entry.score}</span></div>`).join('');hosts.forEach(host=>{host.innerHTML=html})}
+function validateUsername(name){const clean=(name||'').trim().replace(/\s+/g,' ');if(clean.length<3)return{ok:false,message:'Kullanıcı adı en az 3 karakter olmalı.'};if(clean.length>18)return{ok:false,message:'Kullanıcı adı en fazla 18 karakter olabilir.'};if(!/^[0-9A-Za-zÇĞİÖŞÜçğıöşü_ ]+$/.test(clean))return{ok:false,message:'Sadece harf, sayı ve alt çizgi kullanabilirsin.'};if(bannedWords.some(word=>nrm(clean).includes(word)))return{ok:false,message:'Uygun olmayan ifade içeren kullanıcı adı kullanılamaz.'};return{ok:true,name:clean}}
+function openNameOverlay(){$('nameOverlay')?.classList.remove('hide');$('nameError').classList.remove('show');$('nameError').textContent='';$('usernameInput').value=state.username||'';setTimeout(()=>{$('usernameInput')?.focus()},0)}
+function closeNameOverlay(){$('nameOverlay')?.classList.add('hide')}
+function ensureUsername(){if(state.username)return true;openNameOverlay();return false}
+function applyUsername(name){state.username=name;draw()}
+async function saveLeaderboardScore(){if(!state.username)return{rank:null,isLeader:false};const normalized=nrm(state.username);if(!SUPABASE_ENABLED){const rows=getMonthlyLeaderboard().filter(entry=>entry&&entry.username);const existing=rows.find(entry=>nrm(entry.username)===normalized);if(existing){if(state.score>existing.score)existing.score=state.score;existing.updatedAt=new Date().toISOString()}else rows.push({username:state.username,score:state.score,updatedAt:new Date().toISOString()});rows.sort((a,b)=>b.score-a.score||String(a.updatedAt).localeCompare(String(b.updatedAt)));const top=rows.slice(0,10);saveMonthlyLeaderboard(top);await renderLeaderboard();const rank=top.findIndex(entry=>nrm(entry.username)===normalized)+1;return{rank,isLeader:rank===1}}const periodKey=leaderboardPeriodKey();const {data:existingRows}=await supabaseClient.from('monthly_leaderboard').select('id,username,score').eq('period_key',periodKey);const rows=Array.isArray(existingRows)?existingRows:[];const existing=rows.find(entry=>nrm(entry.username)===normalized);if(existing){if(state.score>Number(existing.score||0)){await supabaseClient.from('monthly_leaderboard').update({score:state.score}).eq('id',existing.id)}}else{await supabaseClient.from('monthly_leaderboard').insert({period_key:periodKey,username:state.username,score:state.score})}const top=await fetchMonthlyLeaderboard();await renderLeaderboard();const rank=top.findIndex(entry=>nrm(entry.username)===normalized)+1;return{rank,isLeader:rank===1}}
+function shortTopicLabel(topic){return({aile_ici_iletisim:'Aile İçi',cocuk_haklari:'Çocuk Hak.',iletisim_becerileri:'İletişim',verimli_calisma:'Ders Çalışma'})[topic]??topic}
+function initStairs(){const host=$('stairs');if(!host)return;host.innerHTML='';for(let i=1;i<=12;i++){const bonus=bonusMap[i]??0;const tube=document.createElement('div');tube.className='tube';tube.id=`tube-${i}`;tube.innerHTML=`<div class="tube-fill"></div><span class="tube-label">${i}. Soru</span>${bonus?`<span class="tube-bonus">+${bonus}</span>`:''}`;host.appendChild(tube)}}
+function draw(){ const currentQuestion=Math.min(state.asked+1,12);$('score').innerHTML=`Toplam Puan: ${state.score}<small id="scorePlayer">${state.username?`Oyuncu: ${state.username}`:''}</small>`;const chip=$('playerChip');if(chip){chip.textContent=state.username?`Oyuncu: ${state.username}`:'';chip.classList.toggle('show',!!state.username)}$('total').textContent=`Soru: ${currentQuestion} / 12`;$('title').textContent=`Ünvan: ${title(state.score)}`;for(let i=1;i<=12;i++){const tube=$(`tube-${i}`);if(!tube)continue;const label=tube.querySelector('.tube-label');const fill=tube.querySelector('.tube-fill');tube.className='tube';if(label){const topic=state.topicTimeline[i-1];label.textContent=topic?shortTopicLabel(topic):`${i}. Soru`}if(fill)fill.style.background='';if(state.resultTimeline[i-1]==='wrong'){tube.classList.add('done');if(fill)fill.style.background='linear-gradient(180deg,#ff9b8d,#d94841)'}else if(i<=state.asked){tube.classList.add('done')}else if(i===state.asked+1&&state.asked<12)tube.classList.add('current')}}
+function showBoard(){const board=$('boardView'),question=$('questionScreen');const hero=board?.querySelector('.hero');const leftCard=board?.querySelector('.grid > .card');if(board)board.classList.remove('hide');if(hero)hero.classList.remove('hide');if(leftCard)leftCard.classList.remove('hide');if(question)question.classList.remove('show')}
+function showQuestion(){const board=$('boardView'),question=$('questionScreen');const hero=board?.querySelector('.hero');const leftCard=board?.querySelector('.grid > .card');if(board)board.classList.remove('hide');if(hero)hero.classList.add('hide');if(leftCard)leftCard.classList.add('hide');if(question)question.classList.add('show')}
+function updateStartButton(){const btn=$('startBtn');if(!btn)return;if(!state.started){btn.textContent='Oyuna Başla';btn.disabled=false;btn.classList.remove('hide');return}if(state.pendingQuestion){btn.textContent='Soruya Başla';btn.disabled=false;btn.classList.remove('hide');return}btn.textContent='Soruya Başla';btn.classList.add('hide')}
+function getWheelValueFromRotation(rotation){const normalized=((360-(rotation%360))%360+360)%360;const idx=Math.floor((((normalized+30)%360))/60)%wheelValues.length;return{index:idx,value:wheelValues[idx]}}
+function updateTimerBadge(){const el=$('timerBadge');if(!el)return;el.textContent=`Süre: ${state.timeLeft}`;el.className=state.timeLeft<=5?'pill hard timer-alert':state.timeLeft<=10?'pill hard':state.timeLeft<=20?'pill medium':'pill'}
+function stopTimer(){if(state.timerId){clearInterval(state.timerId);state.timerId=null}}
+function syncJokerButtons(questionMode=false){$('questionJokers').classList.toggle('show',true);$('hintBtn').textContent=state.hintUsed?'Sezer Hoca İpucunu Verdi':'Sezer Hocadan İpucu Al';$('fiftyBtn').textContent=state.fiftyUsed?'50/50 Kullanıldı':'50/50';$('switchBtn').textContent=state.switchUsed?'Soru Değiştirildi':'Soru Değiştir';$('hintBtn').classList.toggle('joker-used',state.hintUsed);$('fiftyBtn').classList.toggle('joker-used',state.fiftyUsed);$('switchBtn').classList.toggle('joker-used',state.switchUsed)}
+function resetQ(){ stopTimer();state.timeLeft=40;updateTimerBadge();$('topic').textContent='Konu: Çark bekleniyor';$('type').textContent='Tür: -';$('q').textContent=state.started?'Soruyu açmak için önce çarkı çevir.':'Oyunu başlatmak için üstteki butona bas.';$('sc').style.display='none';$('sc').textContent='';$('area').innerHTML='';$('hintBox').style.display='none';$('msg').className='msg';$('msg').textContent='';syncJokerButtons(false);$('hintBtn').disabled=true;$('fiftyBtn').disabled=true;$('switchBtn').disabled=true;showBoard();updateStartButton();$('spinBtn').textContent='Çevir';$('spinBtn').disabled=!state.started||state.spinning||state.asked>=12||!!state.pendingQuestion }
+function pick(){const pool=getQuestionPool();const topics=sh(Object.keys(state.topicAsked).filter(t=>state.topicAsked[t]<3));for(const topic of topics){const fresh=sh(pool.filter(q=>q.topic===topic&&!state.used.has(q.id)));if(fresh.length)return fresh[0];const reuse=sh(pool.filter(q=>q.topic===topic));if(reuse.length)return reuse[0]}const anyFresh=sh(pool.filter(q=>!state.used.has(q.id)));if(anyFresh.length)return anyFresh[0];return sh(pool)[0]??null}
+function pickReplacement(current){const pool=getQuestionPool().filter(q=>q.topic===current.topic&&q.difficulty===current.difficulty&&q.type===current.type&&q.id!==current.id&&!state.used.has(q.id));return sh(pool)[0]}
+function message(txt,ok){$('msg').textContent=txt;$('msg').className=`msg ${ok?'ok':'no'}`}
+function finish(ok){stopTimer();const questionNumber=state.asked+1;const waitMs=ok?1200:5000;state.topicTimeline[state.asked]=state.current.topic;state.resultTimeline[state.asked]=ok?'correct':'wrong';state.asked++;state.used.add(state.current.id);state.topicAsked[state.current.topic]++;if(ok){const bonus=bonusMap[questionNumber]??0;state.score+=state.currentPoints+bonus;state.topicCorrect[state.current.topic]++;message(bonus>0?`Doğru cevap. ${state.currentPoints} puan ve +${bonus} bonus kazandın. ${state.current.explanation}`:`Doğru cevap. ${state.currentPoints} puan kazandın. ${state.current.explanation}`,true)}else{message(`Yanlış cevap. Oyun bitti. Doğru cevap: ${state.current.options[state.current.correct-1]}. ${state.current.explanation}`,false)}state.canAnswer=false;syncJokerButtons(true);$('hintBtn').disabled=true;$('fiftyBtn').disabled=true;$('switchBtn').disabled=true;draw();if(!ok||state.asked>=12){setTimeout(endGame,waitMs)}else{setTimeout(()=>{resetQ();$('spinBtn').disabled=!state.started;$('spinInfo').className='pill';$('spinInfo').textContent='Yeni tur için çarkı çevir';state.pendingQuestion=null;updateStartButton()},waitMs)}}
+function startTimer(){stopTimer();state.timeLeft=40;updateTimerBadge();state.timerId=setInterval(()=>{state.timeLeft--;updateTimerBadge();if(state.timeLeft<=0){stopTimer();if(state.canAnswer)finish(false)}},1000)}
+function render(q){if(!q||!Array.isArray(q.options)||q.options.length!==4)return;state.current=q;state.pendingQuestion=null;state.canAnswer=true;showQuestion();updateStartButton();startTimer();$('topic').textContent=`Konu: ${topicLabels[q.topic]}`;$('type').textContent=`Tür: ${typeLabels[q.type]}`;$('q').textContent=q.question;$('sc').style.display='none';$('sc').textContent='';syncJokerButtons(true);$('hintBtn').disabled=state.hintUsed;$('fiftyBtn').disabled=state.fiftyUsed;$('switchBtn').disabled=state.switchUsed;$('area').innerHTML='';$('msg').className='msg';$('msg').textContent='';const box=document.createElement('div');box.className='opts';q.options.forEach((opt,i)=>{const b=document.createElement('button');b.className='opt';b.dataset.index=i;b.textContent=`${String.fromCharCode(65+i)}) ${opt}`;b.onclick=()=>{if(!state.canAnswer)return;box.querySelectorAll('.opt').forEach((el,j)=>{el.disabled=true;if(j===q.correct-1)el.classList.add('correct')});if(i!==q.correct-1)b.classList.add('wrong');finish(i===q.correct-1)};box.appendChild(b)});$('area').appendChild(box)}
+async function endGame(){ showBoard();$('spinBtn').disabled=true;$('startBtn').disabled=true;$('hintBtn').disabled=true;$('fiftyBtn').disabled=true;$('switchBtn').disabled=true;syncJokerButtons(false);$('spinInfo').textContent='Oyun puanı gösteriliyor';$('summary').classList.add('show');const leaderboardResult=await saveLeaderboardScore();const earnedBadges=Object.entries(topicLabels).filter(([k])=>state.topicCorrect[k]===3);$('summaryText').textContent=leaderboardResult.isLeader?`Ünvanın "${title(state.score)}". Bu ayın liderisin!`:leaderboardResult.rank?`Ünvanın "${title(state.score)}". Aylık sıralaman: ${leaderboardResult.rank}.`:`Ünvanın "${title(state.score)}".`;$('summaryScore').textContent=state.score;$('summaryList').innerHTML='';if(earnedBadges.length){earnedBadges.forEach(([,v])=>{const d=document.createElement('div');d.className='item';d.innerHTML=`<strong>${v}</strong><div>Rozet kazanıldı</div>`;$('summaryList').appendChild(d)})}else{const d=document.createElement('div');d.className='item';d.innerHTML='<strong>Rozetler</strong><div>Bu oyunda kazanılan rozet yok.</div>';$('summaryList').appendChild(d)}setTimeout(()=>{$('spinInfo').textContent='Oyun tamamlandı';$('summary').classList.remove('show')},10000)}
+$('spinBtn').onclick=()=>{if(!state.started||state.spinning||state.asked>=12||state.pendingQuestion)return;state.spinning=true;state.pendingQuestion=null;updateStartButton();$('spinBtn').disabled=true;$('hintBtn').disabled=true;const i=Math.floor(Math.random()*wheelValues.length),turns=5+Math.floor(Math.random()*3),target=360-(i*60);state.lastRotation+=turns*360+target;$('wheel').style.transform=`rotate(${state.lastRotation}deg)`;$('spinInfo').className='pill';$('spinInfo').textContent='Çark dönüyor...';setTimeout(()=>{state.spinning=false;const landed=getWheelValueFromRotation(state.lastRotation);state.currentPoints=landed.value;state.pendingQuestion=pick();$('spinInfo').className='pill';$('spinInfo').textContent=`Seçilen Puan: ${landed.value}`;updateStartButton();$('spinBtn').disabled=true},4900)};
+$('startBtn').onclick=()=>{if(!state.started){if(!ensureUsername())return;state.started=true;$('spinBtn').disabled=false;$('spinInfo').className='pill';$('spinInfo').textContent='Çarkı çevirerek puanı belirle';resetQ();return}if(state.pendingQuestion){render(state.pendingQuestion)}};
+$('hintBtn').onclick=()=>{if(state.hintUsed||!state.current||!state.canAnswer)return;state.hintUsed=true;$('hintBtn').textContent='Sezer Hoca İpucunu Verdi';$('hintBtn').disabled=true;$('hintBox').style.display='block';$('hintBox').textContent=`Sezer Hoca İpucu: ${state.current.hint}`;$('fiftyBtn').disabled=state.fiftyUsed;$('switchBtn').disabled=state.switchUsed};
+$('fiftyBtn').onclick=()=>{if(state.fiftyUsed||!state.current||!state.canAnswer)return;const wrongIndexes=state.current.options.map((_,i)=>i).filter(i=>i!==state.current.correct-1);const hideIndexes=sh(wrongIndexes).slice(0,2);document.querySelectorAll('#area .opt').forEach(btn=>{const idx=Number(btn.dataset.index);if(hideIndexes.includes(idx)){btn.style.display='none'}});state.fiftyUsed=true;syncJokerButtons(true);$('fiftyBtn').disabled=true};
+switchBtn.onclick=()=>{if(state.switchUsed||!state.current||!state.canAnswer)return;const replacement=pickReplacement(state.current);if(!replacement)return;state.switchUsed=true;switchBtn.textContent='Soru Değiştirildi';switchBtn.disabled=true;switchBtn.classList.add('joker-used');render(replacement)};
+restartBtn.onclick=()=>{window.location.reload()};
+$('saveUsernameBtn').onclick=async()=>{const result=validateUsername($('usernameInput').value);const error=$('nameError');if(!result.ok){error.textContent=result.message;error.classList.add('show');return}applyUsername(result.name);closeNameOverlay();await renderLeaderboard()};
+$('usernameInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('saveUsernameBtn').click()});
+async function bootGame(){const loaded=await hydrateQuestionsFromSupabase();initStairs();await renderLeaderboard();draw();state.started=false;resetQ();$('spinBtn').disabled=true;updateStartButton();if(!loaded){$('spinInfo').textContent='Sorular Supabase’den yüklenemedi';$('startBtn').disabled=true;$('q').textContent='Sorular henüz yüklenemedi. Supabase tablo ve bağlantı ayarlarını kontrol et.'}if($('rulesClose')){$('rulesClose').onclick=()=>{$('rulesOverlay').classList.add('hide')}}}
+bootGame();
+</script><script>(function(){const overlay=document.getElementById("rulesOverlay");const modal=document.getElementById("rulesModal");const close=document.getElementById("rulesClose");const hide=()=>{if(overlay)overlay.classList.add("hide")};if(close){close.onclick=hide;}if(overlay){overlay.addEventListener("click",function(e){if(e.target===overlay)hide();});}if(modal){modal.addEventListener("click",function(e){e.stopPropagation();});}})();</script><script>(function(){const board=document.getElementById("boardView");const grid=board&&board.querySelector(".grid");const right=grid&&grid.querySelector(".right");const question=document.getElementById("questionScreen");if(grid&&right&&question&&question.parentElement!==grid){grid.insertBefore(question,right);}})();</script></body></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
